@@ -2,7 +2,7 @@
 
 [English](README.md) | **Português**
 
-**Resposta: cerca de 1.490 quadras de tênis descobertas (IC 95 % 1.320–1.706)** no
+**Resposta: cerca de 1.486 quadras de tênis descobertas (IC 95 % 1.320–1.706)** no
 município de São Paulo, segundo as ortofotos aéreas de 2017 da Prefeitura.
 Faixa conservadora: **1.124–1.724** (antes de reexaminar as discordâncias da
 auditoria; ver [relatório §6](docs/pt/report.md#6-estimativa)).
@@ -13,51 +13,159 @@ auditoria; ver [relatório §6](docs/pt/report.md#6-estimativa)).
 | Sem as incertas | 1.432 | 1.297–1.616 |
 | Estrita: só quadras exclusivas de tênis | 1.217 | 1.038–1.352 |
 
-Uma contagem exata não é observável em imagens (quadras cobertas, árvores,
-sombras, poliesportivas ambíguas). Por isso a resposta é uma **estimativa
-estatística com intervalo de confiança**. Um detector de caixas orientadas,
-ajustado para São Paulo, conta as quadras em todos os tiles urbanos da cidade.
-Uma amostra aleatória de tiles, auditada à mão, corrige as quadras que o
-detector perde e as que ele inventa.
+O número vem da combinação de um detector, que olha todos os tiles da cidade,
+com uma amostra aleatória de tiles conferida à mão, que mede e corrige os erros
+do detector. A seção [O que foi feito e por quê](#o-que-foi-feito-e-por-quê)
+explica cada decisão; [Como rodar](#como-rodar) mostra como reproduzir.
 
-**Teste com um comando** (sem GPU, sem download, ~15 s): `python3 scripts/demo.py`
-(ver o [guia de demonstração](#guia-de-demonstração)).
-
-- Relatório completo, decisões, resultados e limitações: [`docs/pt/report.md`](docs/pt/report.md)
+- Relatório completo, evidências e limitações: [`docs/pt/report.md`](docs/pt/report.md)
 - Pipeline técnico, etapa por etapa: [`docs/pt/pipeline.md`](docs/pt/pipeline.md)
 - O que conta como quadra: [`docs/pt/annotation_guidelines.md`](docs/pt/annotation_guidelines.md)
 - Mapa interativo das 1.348 detecções contadas: [`docs/courts_map.html`](docs/courts_map.html) (abrir no navegador)
+- Reproduzir o resultado com um comando (sem GPU, sem download, ~15 s): `python3 scripts/demo.py` ([guia de demonstração](#guia-de-demonstração))
 
 ![mapa](docs/img/courts_map.png)
 
 ---
 
-## Visão geral
+## O que foi feito e por quê
 
-1. **Grade.** O município (limite do IBGE, 1.521 km²) é dividido em 22.182 tiles
-   de 1024 × 1024 px a 0,3 m/px (307 m). Os tiles se sobrepõem em 40 m, e cada
-   um tem um *núcleo* sem sobreposição, para nenhuma quadra ser contada duas
+### O problema
+
+A pergunta pede um número exato, mas um número exato não é visível do alto:
+quadras cobertas não aparecem, árvores e sombras de prédios escondem algumas, e
+muitas poliesportivas são ambíguas. Também não existe um cadastro oficial para
+consultar (o OpenStreetMap tem 640 quadras na cidade e é sabidamente
+incompleto). Então a resposta tem de ser uma **estimativa com incerteza
+honesta**, com uma definição clara do que foi contado.
+
+As duas abordagens óbvias falham sozinhas:
+
+- **Rodar um detector e contar o que ele acha.** Rápido e cobre a cidade
+  inteira, mas é viesado: perde algumas quadras e confunde outras (futsal,
+  basquete) com tênis, e não se sabe em quanto.
+- **Contar à mão.** Sem viés, mas a cidade tem 22 mil tiles. Contar só uma
+  amostra aleatória continua sem viés, mas é muito ruidoso: quadras são raras
+  (a maioria dos tiles não tem nenhuma) e concentradas em clubes e condomínios,
+  então o resultado depende muito de quais tiles foram sorteados.
+
+A solução combina as duas, uma técnica padrão de amostragem (*estimação
+assistida por modelo*). O detector conta as quadras em todos os tiles. Uma
+amostra aleatória de tiles é rotulada à mão, e nesses tiles se mede o erro
+médio do detector por tile (quadras que ele perdeu menos quadras que ele
+inventou). Esse erro médio é somado de volta à contagem do detector. O
+resultado mantém a cobertura do detector e a ausência de viés da amostra
+aleatória.
+
+### Passo a passo
+
+1. **Definir o que é quadra de tênis, antes de rotular.** Uma superfície
+   descoberta marcada para tênis. Poliesportivas só contam se as linhas de
+   tênis estiverem visíveis (o T das linhas de saque ou os corredores de
+   duplas).
+   *Por quê:* fixar a regra antes impede que ela se ajuste ao que o modelo
+   encontra. As poliesportivas são a principal fonte de dúvida, então o
+   resultado também é dado sem elas (estrita: 1.217).
+   ([critérios](docs/pt/annotation_guidelines.md))
+
+2. **Dividir a cidade em tiles.** O município (limite do IBGE, 1.521 km²) é
+   dividido em 22.182 imagens de 1024 × 1024 px a 0,3 m por pixel (307 m de
+   lado).
+   *Por que esse tamanho:* uma quadra (~24 × 11 m) vira ~79 × 37 px, o tamanho
+   de objeto com que o modelo pré-treinado já lida. Tiles vizinhos se sobrepõem
+   em 40 m, para uma quadra na borda aparecer inteira em pelo menos um tile.
+   Cada quadra só é contada pelo tile cujo *núcleo* (um quadrado sem
+   sobreposição) contém o centro dela, então nenhuma quadra é contada duas
    vezes.
-2. **Estratos.** Todos os tiles urbanos (16.147) são processados. Os rurais são
-   sorteados: 20 % dos que têm edificações e 10 % dos vazios (mata, represas).
-3. **Imagens.** Ortofotos do GeoSampa (Prefeitura de São Paulo), levantamento de
-   2017, baixadas pelo WMS público (16.833 tiles).
-4. **Rótulos.** 760 tiles rotulados à mão com uma ferramenta feita para isso:
-   - um conjunto de **auditoria** sorteado (360 tiles, nunca usado em treino ou
-     ajuste);
-   - um conjunto **dev** (100) e um de **treino** (300).
 
-   As quadras duvidosas foram decididas na ortofoto de 2020 a 10 cm.
-5. **Detector.** YOLO11m-OBB pré-treinado no DOTA (que tem a classe *tennis
-   court*), ajustado no conjunto de treino. F1 no dev: 0,76 → **0,92**.
-6. **Contagem.** O modelo roda em todos os tiles: 1.348 detecções no limiar
-   escolhido no dev.
-7. **Estimativa.** *Estimador por diferença* em cada estrato: contagem do
-   modelo + erro médio por tile medido na auditoria, com IC por bootstrap
-   estratificado.
-8. **Checagens.** 200 detecções sorteadas, revistas à mão: 199 quadras + 1
-   incerta, 0 falsos positivos (precisão ≥ 0,98). Então há pelo menos ~1.320
-   quadras reais entre as detecções, sem supor nenhum recall.
+3. **Decidir onde olhar tudo e onde sortear (estratos).** Cada tile cai em um
+   de três grupos:
+
+   | Estrato | Como é definido | Tiles | Processados |
+   |---|---|---|---|
+   | Urbano | fora da Zona Rural do Plano Diretor de 2014 | 16.147 | todos |
+   | Rural com edificações | Zona Rural, com construção na camada de edificações da Prefeitura | 818 | 20 % sorteados (164) |
+   | Rural vazio | Zona Rural, sem construção (mata, represas) | 5.217 | 10 % sorteados (522) |
+
+   *Por quê:* quase todas as quadras estão na área urbana, então todo tile
+   urbano é processado e a contagem urbana não tem erro de amostragem. A zona
+   rural é cerca de um quarto da cidade e quase vazia, então uma amostra
+   aleatória a mede (em vez de supor zero) com uma fração do tempo de download.
+   Cada tile sorteado representa N/n tiles do seu estrato (5 no rural com
+   edificações, 10 no rural vazio). A camada de edificações tem buracos
+   (algumas quadras do OSM caem em tiles "vazios"), então ela só define a taxa
+   de sorteio e nunca exclui um tile.
+
+4. **Baixar as imagens.** Ortofotos do GeoSampa (Prefeitura de São Paulo),
+   levantamento de 2017, pelo WMS público: 16.833 tiles.
+   *Por que 2017:* o levantamento de 2020 é 3–4 vezes mais lento de baixar do
+   servidor público (≈35 h contra ≈10 h), e a 0,3 m as quadras aparecem
+   iguais. As imagens de 2020 a 10 cm só foram baixadas onde uma pessoa
+   precisava delas para decidir uma quadra duvidosa.
+
+5. **Rotular três conjuntos de tiles, cada um com sua função.** 760 tiles foram
+   rotulados à mão com uma ferramenta feita para isso (`annotate.py`).
+   - **Auditoria (360 tiles sorteados):** a verdade de referência da
+     estimativa. Foi rotulada primeiro, sem pré-rótulos nem modelo, para não
+     herdar os erros do modelo, e nunca foi usada para treinar ou ajustar nada.
+   - **Treino (300) e dev (100):** usados para ajustar o modelo e escolher suas
+     configurações. Foram sorteados de propósito, na maioria, em volta de
+     quadras conhecidas do OSM: um tile aleatório quase nunca tem quadra, e
+     tiles vazios ensinam pouco ao modelo.
+
+   *Achado:* uma olhada na imagem de 2017 não é confiável nem para uma pessoa.
+   Na primeira passada da auditoria, só 4 das 18 marcações sobreviveram à
+   revisão nas imagens de 2020 a 10 cm, e 10 quadras tinham passado
+   despercebidas. Dali em diante, toda quadra duvidosa foi conferida em 2020.
+
+6. **Treinar o detector.** YOLO11m-OBB, pré-treinado no DOTA, um conjunto de
+   imagens aéreas que já tem a classe *tennis court*, ajustado (a rede inteira)
+   no conjunto de treino.
+   *Por que esse modelo:* parte de um modelo que já reconhece quadras vistas de
+   cima (F1 0,76 no dev sem treino nenhum), então 300 tiles rotulados bastam.
+   Caixas orientadas separam quadras lado a lado em clubes e dão o tamanho em
+   metros. O treino usa rotações e espelhamentos aleatórios, porque imagem
+   aérea não tem "para cima". Resultado no dev: F1 0,76 → **0,92**.
+   *Como é avaliado:* uma detecção é correta se o centro dela está a até 5 m do
+   centro de uma quadra. O objetivo é contar, não desenhar o contorno exato, e
+   5 m é bem menos que os 14–18 m entre quadras vizinhas.
+
+7. **Contar na cidade inteira.** O modelo rodou em todos os tiles baixados em
+   13 minutos numa GPU. Com o limiar de score escolhido no dev (0,70), a regra
+   do núcleo e o limite da cidade: **1.348 detecções**.
+
+8. **Corrigir a contagem com a auditoria (estimador por diferença).** Em cada
+   estrato:
+   `total = N × ( detecções por tile + média, nos tiles da auditoria, de (verdade − detectado) )`.
+   *Por que esse estimador:* ele é sem viés quaisquer que sejam os erros do
+   modelo, e sua incerteza é a dos erros do modelo, que são pequenos. A
+   correção mais comum, dividir pelo recall do modelo, multiplica o ruído de
+   uma auditoria pequena. Em cidades sintéticas montadas com o plano de tiles
+   real, ela também saiu viesada para cima, e esta não. O intervalo de 95 % vem
+   de um bootstrap que reamostra tiles inteiros, não quadras, porque as quadras
+   se agrupam em clubes.
+
+9. **Conferir as detecções de forma independente.** 200 das 1.348 detecções
+   foram sorteadas e revistas uma a uma: 199 quadras, 1 incerta, 0 falsas.
+   *Por quê:* isso dá um piso que não depende da auditoria nem de nenhum valor
+   de recall. Pelo menos 98 % das detecções são reais, então existem pelo menos
+   ~1.320 quadras reais.
+
+### Quão confiável é o número
+
+- **Sólido:** o piso de ~1.320 (da conferência das detecções). A correção da
+  auditoria acrescenta só ~10 % à contagem bruta do modelo (1.348 → 1.486).
+- **Fraco:** a correção se apoia em apenas 3 tiles da auditoria com erro, e a
+  auditoria aleatória não sorteou nenhum clube, então os erros entre quadras
+  vizinhas não são medidos. Depois da rodada na cidade, as 6 discordâncias
+  entre modelo e auditoria foram reexaminadas, e toda mudança foi a favor do
+  modelo. Por isso o intervalo de antes dessa revisão, **1.124–1.724**, é
+  apresentado como a faixa conservadora.
+- **Direção do viés que sobra:** quadras perdidas ao mesmo tempo pelo modelo e
+  por quem rotulou nunca são corrigidas, então a estimativa tende mais a ficar
+  baixa do que alta.
+
+Detalhes, todos os números e o que eu faria a seguir: [`docs/pt/report.md`](docs/pt/report.md).
 
 ## Arquitetura
 

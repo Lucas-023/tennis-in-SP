@@ -2,8 +2,8 @@
 
 **English** | [Português](pt/report.md)
 
-**Result.** About **1,490 outdoor tennis courts** in the municipality of São
-Paulo (point estimate 1,486, **95 % CI 1,320–1,706**), on the 2017 aerial
+**Result.** About **1,486 outdoor tennis courts** in the municipality of São
+Paulo (**95 % CI 1,320–1,706**), on the 2017 aerial
 orthophotos. Counting only tennis-only courts, i.e. without multisport courts
 painted with tennis lines: 1,217 (1,038–1,352).
 

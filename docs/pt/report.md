@@ -2,8 +2,8 @@
 
 [English](../report.md) | **Português**
 
-**Resultado.** Cerca de **1.490 quadras de tênis descobertas** no município de
-São Paulo (estimativa pontual 1.486, **IC 95 % 1.320–1.706**), nas ortofotos
+**Resultado.** Cerca de **1.486 quadras de tênis descobertas** no município de
+São Paulo (**IC 95 % 1.320–1.706**), nas ortofotos
 aéreas de 2017. Contando só as quadras exclusivas de tênis, sem as
 poliesportivas pintadas com linhas de tênis: 1.217 (1.038–1.352).
 

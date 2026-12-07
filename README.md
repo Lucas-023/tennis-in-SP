@@ -13,46 +13,154 @@ re-examined; see [report §6](docs/report.md#6-estimate)).
 | Without the uncertain ones | 1,432 | 1,297–1,616 |
 | Strict: tennis-only courts | 1,217 | 1,038–1,352 |
 
-An exact count is not observable from imagery (covered courts, trees, shadows,
-ambiguous multisport courts), so the answer is a **statistical estimate with a
-confidence interval**. A fine-tuned oriented-box detector counts courts on
-every urban tile of the city, and a random, manually audited sample of tiles
-corrects the detector's misses and false alarms.
+The number comes from combining a detector that looks at every tile of the city
+with a random sample of tiles checked by hand, which measures and corrects the
+detector's errors. The section [What was done and why](#what-was-done-and-why)
+explains each decision; [How to run](#how-to-run) shows how to reproduce it.
 
-**Try it in one command** (no GPU, no download, ~15 s): `python3 scripts/demo.py`
-(see the [Demo guide](#demo-guide)).
-
-- Full write-up, decisions, results and limitations: [`docs/report.md`](docs/report.md) (PT: [`docs/pt/report.md`](docs/pt/report.md))
+- Full write-up, evidence and limitations: [`docs/report.md`](docs/report.md) (PT: [`docs/pt/report.md`](docs/pt/report.md))
 - Technical pipeline, stage by stage: [`docs/pipeline.md`](docs/pipeline.md) (PT: [`docs/pt/pipeline.md`](docs/pt/pipeline.md))
 - What counts as a court: [`docs/annotation_guidelines.md`](docs/annotation_guidelines.md) (PT: [`docs/pt/annotation_guidelines.md`](docs/pt/annotation_guidelines.md))
 - Interactive map of the 1,348 counted detections: [`docs/courts_map.html`](docs/courts_map.html) (open in a browser)
+- Reproduce the result in one command (no GPU, no download, ~15 s): `python3 scripts/demo.py` ([Demo guide](#demo-guide))
 
 ![map](docs/img/courts_map.png)
 
 ---
 
-## Overview
+## What was done and why
 
-1. **Grid.** The municipality (IBGE boundary, 1,521 km²) is cut into 22,182
-   tiles of 1024 × 1024 px at 0.3 m/px (307 m), with 40 m overlap and a
-   non-overlapping *core* per tile so no court is counted twice.
-2. **Strata.** Urban tiles (16,147) are all processed; rural tiles are randomly
-   sampled (20 % of those with buildings, 10 % of empty forest/reservoir tiles).
-3. **Imagery.** GeoSampa orthophotos (Prefeitura de São Paulo), 2017 survey,
-   downloaded through the public WMS (16,833 tiles).
-4. **Labels.** 760 tiles labelled by hand with a purpose-built tool:
-   a **random audit** set (360 tiles, never used for training or tuning), a
-   **dev** set (100) and a **train** set (300). Doubtful courts were resolved on
-   the 2020 orthophoto at 10 cm.
-5. **Detector.** YOLO11m-OBB pretrained on DOTA (which has a *tennis court*
-   class), fine-tuned on the train set. Dev F1 0.76 → **0.92**.
-6. **Count.** The model runs on all tiles: 1,348 detections at the threshold
-   chosen on dev.
-7. **Estimate.** Per-stratum *difference estimator* (model count + mean
-   per-tile error measured on the audit) with a stratified bootstrap CI.
-8. **Checks.** 200 random detections reviewed by hand: 199 courts + 1
-   uncertain, 0 false positives (precision ≥ 0.98). So at least ~1,320 real
-   courts are among the detections, with no recall assumption.
+### The problem
+
+The question asks for an exact number, but an exact number cannot be seen from
+the air: covered courts are invisible, trees and building shadows hide some,
+and many multisport courts are ambiguous. There is also no official register
+to look up (OpenStreetMap has 640 courts in the city and is known to be
+incomplete). So the answer has to be an **estimate with an honest
+uncertainty**, plus a clear statement of what was counted.
+
+The two obvious approaches both fail on their own:
+
+- **Run a detector and count what it finds.** Fast and covers the whole city,
+  but biased: it misses some courts and mistakes others (futsal, basketball)
+  for tennis, and nobody knows by how much.
+- **Count by hand.** Unbiased, but the city is 22,000 tiles. Counting only a
+  random sample of tiles is still unbiased, but very noisy: courts are rare
+  (most tiles have none) and concentrated in clubs and condominiums, so the
+  result depends heavily on which tiles were drawn.
+
+The solution combines both, a standard technique from survey sampling
+(*model-assisted estimation*). The detector counts courts on every tile. A
+random sample of tiles is labelled by hand, and on those tiles the detector's
+average error per tile is measured (courts it missed minus courts it invented).
+That average error is added back to the detector's count. The result keeps the
+coverage of the detector and the lack of bias of the random sample.
+
+### Step by step
+
+1. **Define what a tennis court is, before labelling.** An outdoor surface
+   marked for tennis. Multisport courts count only if tennis lines are visible
+   (the T of the service lines, or the doubles alleys).
+   *Why:* fixing the rule first stops it from drifting towards whatever the
+   model finds. Multisport courts are the main source of doubt, so the result is
+   also given without them (strict: 1,217).
+   ([guidelines](docs/annotation_guidelines.md))
+
+2. **Cut the city into tiles.** The municipality (IBGE boundary, 1,521 km²) is
+   split into 22,182 images of 1024 × 1024 px at 0.3 m per pixel (307 m a side).
+   *Why this size:* a court (~24 × 11 m) becomes ~79 × 37 px, the object size
+   the pretrained model already handles. Neighbouring tiles overlap by 40 m, so
+   a court on a border appears whole in at least one tile. Each court is
+   counted only by the tile whose *core* (a non-overlapping square) contains its
+   centre, so no court is counted twice.
+
+3. **Decide where to look at everything and where to sample (strata).** Each
+   tile goes into one of three groups:
+
+   | Stratum | How it is defined | Tiles | Processed |
+   |---|---|---|---|
+   | Urban | outside the Rural Zone of the 2014 Master Plan | 16,147 | all |
+   | Rural with buildings | Rural Zone, with buildings in the city's footprint layer | 818 | random 20 % (164) |
+   | Rural empty | Rural Zone, no building (forest, reservoirs) | 5,217 | random 10 % (522) |
+
+   *Why:* almost all courts are in the urban area, so every urban tile is
+   processed and the urban count has no sampling error. The rural zone is about
+   a quarter of the city and nearly empty, so a random sample measures it
+   (instead of assuming zero) at a fraction of the download time. A sampled
+   tile stands for N/n tiles of its stratum (5 in rural with buildings, 10 in
+   rural empty). The building layer has holes (some OSM courts fall in "empty"
+   tiles), so it only sets the sampling rate and never removes a tile.
+
+4. **Download the imagery.** GeoSampa orthophotos (São Paulo city hall), 2017
+   survey, through the public WMS: 16,833 tiles.
+   *Why 2017:* the 2020 survey is 3–4 times slower to download from the public
+   server (≈35 h against ≈10 h), and at 0.3 m courts look the same. The 2020
+   images at 10 cm were downloaded only where a person needed them to decide a
+   doubtful court.
+
+5. **Label three sets of tiles, each with its own job.** 760 tiles were
+   labelled by hand with a tool written for this task (`annotate.py`).
+   - **Audit (360 random tiles):** the ground truth of the estimate. It was
+     labelled first, without pre-labels or any model, so it does not inherit
+     the model's mistakes, and it was never used to train or tune anything.
+   - **Train (300) and dev (100):** used to fine-tune the model and choose its
+     settings. They were drawn mostly around known OSM courts on purpose: a
+     random tile almost never has a court, and empty tiles teach the model
+     little.
+
+   *Finding:* one look at the 2017 image is not reliable even for a person. On
+   the first audit pass, only 4 of 18 marks survived a review on the 2020 10 cm
+   imagery, and 10 courts had been missed. From then on, every doubtful court
+   was checked on the 2020 imagery.
+
+6. **Train the detector.** YOLO11m-OBB, pretrained on DOTA, an aerial dataset
+   that already has a *tennis court* class, fine-tuned (the whole network) on
+   the train set.
+   *Why this model:* it starts from a model that already recognises courts
+   from above (dev F1 0.76 with no training), so 300 labelled tiles are enough.
+   Oriented boxes separate side-by-side courts in clubs and give the size in
+   metres. Training uses random rotations and flips, because aerial images have
+   no "up". Result on dev: F1 0.76 → **0.92**.
+   *How it is scored:* a detection counts as correct if its centre is within
+   5 m of a court's centre. The goal is a count, not a precise outline, and
+   5 m is well below the 14–18 m between adjacent courts.
+
+7. **Count on the whole city.** The model ran on every downloaded tile in
+   13 minutes on one GPU. With the score threshold chosen on dev (0.70), the
+   core rule and the city boundary: **1,348 detections**.
+
+8. **Correct the count with the audit (difference estimator).** For each
+   stratum:
+   `total = N × ( detections per tile + mean over the audit tiles of (true − detected) )`.
+   *Why this estimator:* it is unbiased whatever errors the model makes, and
+   its uncertainty is that of the model's errors, which are small. The more
+   common correction, dividing by the model's recall, multiplies the noise of a
+   small audit. On synthetic cities built from the real tile plan, it also came
+   out biased upwards while this one did not. The 95 % interval comes from a
+   bootstrap that resamples whole tiles, not courts, because courts cluster in
+   clubs.
+
+9. **Check the detections independently.** 200 of the 1,348 detections were
+   drawn at random and reviewed one by one: 199 courts, 1 uncertain, 0 false.
+   *Why:* this gives a floor that does not depend on the audit or on any recall
+   value. At least 98 % of the detections are real, so there are at least
+   ~1,320 real courts.
+
+### How sure is the number
+
+- **Solid:** the floor of ~1,320 (from the detection check). The audit
+  correction adds only ~10 % to the model's raw count (1,348 → 1,486).
+- **Weak:** the correction rests on only 3 audit tiles with an error, and the
+  random audit drew no club, so errors among adjacent courts are not measured.
+  After the city run, the 6 disagreements between model and audit were
+  re-examined, and every change went in the model's favour. That is why the
+  interval before that review, **1,124–1,724**, is reported as the conservative
+  range.
+- **Direction of the remaining bias:** courts missed by both the model and the
+  labeller are never corrected, so the estimate more likely leans low than
+  high.
+
+Details, all numbers and what I would do next: [`docs/report.md`](docs/report.md).
 
 ## Architecture
 
