@@ -2,6 +2,8 @@
 
 **English** | [Português](pt/report.md)
 
+**Author:** [Lucas Barcelos](https://github.com/Lucas-023)
+
 **Result.** About **1,486 outdoor tennis courts** in the municipality of São
 Paulo (**95 % CI 1,320–1,706**), on the 2017 aerial
 orthophotos. Counting only tennis-only courts, i.e. without multisport courts

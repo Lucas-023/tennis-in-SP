@@ -2,6 +2,8 @@
 
 [English](../report.md) | **Português**
 
+**Autor:** [Lucas Barcelos](https://github.com/Lucas-023)
+
 **Resultado.** Cerca de **1.486 quadras de tênis descobertas** no município de
 São Paulo (**IC 95 % 1.320–1.706**), nas ortofotos
 aéreas de 2017. Contando só as quadras exclusivas de tênis, sem as

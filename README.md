@@ -2,6 +2,8 @@
 
 **English** | [Português](README.pt.md)
 
+**Author:** [Lucas Barcelos](https://github.com/Lucas-023) · CloudWalk computer vision internship challenge
+
 **Answer: about 1,486 outdoor tennis courts (95 % CI 1,320–1,706)** in the
 municipality of São Paulo, as seen on the 2017 aerial orthophotos of the city.
 Conservative range: **1,124–1,724** (before the audit disagreements were

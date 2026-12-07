@@ -2,6 +2,8 @@
 
 [English](README.md) | **Português**
 
+**Autor:** [Lucas Barcelos](https://github.com/Lucas-023) · desafio de estágio em visão computacional da CloudWalk
+
 **Resposta: cerca de 1.486 quadras de tênis descobertas (IC 95 % 1.320–1.706)** no
 município de São Paulo, segundo as ortofotos aéreas de 2017 da Prefeitura.
 Faixa conservadora: **1.124–1.724** (antes de reexaminar as discordâncias da
