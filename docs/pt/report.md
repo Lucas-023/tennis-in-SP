@@ -33,9 +33,9 @@ que ainda é fraco. A descrição técnica etapa por etapa está em
   ou os corredores de duplas. Quadras só com círculo central ou garrafões de
   basquete não são de tênis. A estimativa é dada para três definições
   (principal, sem incertas, estrita), para o leitor escolher.
-- **Prior** (antes de qualquer experimento, [`primeiropalpite.md`](../../primeiropalpite.md)):
+- **Prior** (anotado antes de qualquer experimento):
   um limite de Fermi de 10 a 100.000 e um palpite de 100 a 1.000. O resultado,
-  ~1.500, fica um pouco acima dessa faixa: clubes e condomínios têm mais quadras
+  1.486, fica um pouco acima dessa faixa: clubes e condomínios têm mais quadras
   do que eu imaginava, e o OSM (640) deixa de fora mais da metade.
 
 ## 2. Desenho

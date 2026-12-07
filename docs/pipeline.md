@@ -31,7 +31,6 @@ flowchart TD
 
 | Stage | Script | Runs on | Status |
 |---|---|---|---|
-| 0. Prior | `primeiropalpite.md` | — | done |
 | 1. Area & grid | `scripts/geo_common.py` | laptop | done |
 | 2. Tile plan | `scripts/build_tile_plan.py` | laptop | done |
 | 3. Download | `scripts/download_orthophotos.py` | laptop (VM has no internet) | done (16,833 tiles 2017; 2020 at 10 cm on demand) |

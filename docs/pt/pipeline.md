@@ -33,7 +33,6 @@ flowchart TD
 
 | Etapa | Script | Roda em | Status |
 |---|---|---|---|
-| 0. Prior | `primeiropalpite.md` | — | feito |
 | 1. Área e grade | `scripts/geo_common.py` | notebook | feito |
 | 2. Plano de tiles | `scripts/build_tile_plan.py` | notebook | feito |
 | 3. Download | `scripts/download_orthophotos.py` | notebook (a VM não tem internet) | feito (16.833 tiles de 2017; 2020 a 10 cm sob demanda) |

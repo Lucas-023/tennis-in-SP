@@ -32,9 +32,9 @@ still weak. The stage-by-stage technical description is in
   or the doubles alleys. Courts with only a centre circle or basketball keys are
   not tennis. The estimate is reported for three definitions (main, without
   uncertain, strict) so the reader can pick.
-- **Prior** (before any experiment, [`primeiropalpite.md`](../primeiropalpite.md)):
+- **Prior** (written down before any experiment):
   a Fermi bound of 10 to 100,000 and a gut range of 100–1,000. The final
-  ~1,500 is just above that range: clubs and condominiums hold more courts than
+  1,486 is just above that range: clubs and condominiums hold more courts than
   guessed, and OSM (640) misses more than half of them.
 
 ## 2. Design
