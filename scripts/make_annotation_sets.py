@@ -74,6 +74,9 @@ def yolo_obb_line(poly, tile, res, px):
 
 
 def main():
+    """Draw the audit / dev / train sets once (fixed seeds) and save sets.csv;
+    on later runs keep that selection and only copy newly downloaded images
+    and OSM pre-labels into data/annotation/<set>/."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--plan", default="data/tile_plan/tiles.csv")

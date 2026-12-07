@@ -37,6 +37,8 @@ EXPECTED = {"estimate": 1486, "ci": (1320, 1706), "dev_f1": 0.923}
 
 
 def run(step: str, cmd: list):
+    """Run one pipeline script with this Python, echo the command and timing,
+    and stop the demo if it fails."""
     print(f"\n=== {step}\n$ {' '.join(cmd)}", flush=True)
     t0 = time.time()
     r = subprocess.run([sys.executable] + cmd)
@@ -46,6 +48,8 @@ def run(step: str, cmd: list):
 
 
 def main():
+    """Check the shipped inputs exist, run the steps, then print the estimate
+    next to the value in docs/report.md (and the dev F1 with --detect)."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--detect", action="store_true",

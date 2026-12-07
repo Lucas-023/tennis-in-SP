@@ -63,6 +63,7 @@ _local = threading.local()      # one HTTP session per worker thread
 
 
 def session() -> requests.Session:
+    """One HTTP session per worker thread (connection reuse, thread-safe)."""
     if not hasattr(_local, "s"):
         _local.s = requests.Session()
         _local.s.headers["User-Agent"] = USER_AGENT
@@ -70,6 +71,9 @@ def session() -> requests.Session:
 
 
 def tiles_from_plan(plan: Path, include: set[str], tile_m: float, only: set[str] | None = None):
+    """(tile_id, xmin, ymin, xmax, ymax) of the plan tiles to download: those
+    whose status is in `include`, or exactly the ids in `only`. Refuses a
+    --res x --tile-px that does not match the plan's tile size."""
     with open(plan) as f:
         rows = [r for r in csv.DictReader(f)
                 if (r["tile_id"] in only if only is not None else r["status"] in include)]
@@ -83,6 +87,8 @@ def tiles_from_plan(plan: Path, include: set[str], tile_m: float, only: set[str]
 
 
 def write_georef(jpg: Path, x0: float, y1: float, res: float, prj_wkt: str):
+    """Write the .jgw world file and .prj next to the JPEG, so each pixel maps
+    to UTM and the tile opens georeferenced in QGIS."""
     # World file: pixel size, rotations, and centre of the upper-left pixel.
     jpg.with_suffix(".jgw").write_text(
         f"{res}\n0\n0\n{-res}\n{x0 + res / 2}\n{y1 - res / 2}\n")
@@ -141,6 +147,9 @@ def get_jpeg(params: dict, tid: str, retries: int):
 
 def fetch_tile(tile, out_dir: Path, layer: str, px: int, res: float,
                prj_wkt: str, retries: int, pause: float, piece_px: int):
+    """Download one tile (skipped if already on disk) and write it atomically:
+    the .jpg appears only when complete, so an interrupted run never leaves a
+    corrupt tile. Returns (tile_id, 'ok' | 'failed' | 'pending', bytes)."""
     tid, x0, y0, x1, y1 = tile
     jpg = out_dir / f"{tid}.jpg"
     if jpg.exists() and jpg.stat().st_size > 0:
@@ -185,6 +194,8 @@ def fetch_tile(tile, out_dir: Path, layer: str, px: int, res: float,
 
 
 def run_pass(tiles, args, tile_dir, layer, prj_wkt, results, label):
+    """Download `tiles` with a thread pool, logging progress and ETA; on Ctrl+C
+    finish the requests in flight and stop cleanly. Status goes into results."""
     t0, n_new = time.time(), 0
     pool = ThreadPoolExecutor(max_workers=args.workers)
     futures = [pool.submit(fetch_tile, t, tile_dir, layer, args.tile_px, args.res,
@@ -207,6 +218,7 @@ def run_pass(tiles, args, tile_dir, layer, prj_wkt, results, label):
 
 
 def write_manifest(path: Path, tiles, results, res):
+    """manifest.csv: one row per planned tile with bbox, resolution and status."""
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["tile_id", "xmin", "ymin", "xmax", "ymax", "epsg", "res_m",
@@ -216,6 +228,9 @@ def write_manifest(path: Path, tiles, results, res):
 
 
 def main():
+    """Select the tiles (plan, --only-set or --only-uncertain), download them
+    with a thread pool, retry failed tiles in extra passes, and write
+    manifest.csv and config.json. Safe to stop and re-run at any time."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--year", choices=sorted(LAYERS), default="2020",

@@ -43,6 +43,10 @@ log = logging.getLogger("predict")
 
 
 def load_plan(path: Path):
+    """tile_id -> bbox and core bbox in UTM metres, from the tile plan CSV.
+    The core is the non-overlapping part of the tile (its lower-left
+    267.2 x 267.2 m): a detection is counted only in the tile whose core holds
+    its centre, which removes the duplicates created by the 40 m overlap."""
     with open(path) as f:
         return {r["tile_id"]: {k: float(r[k]) for k in
                                ("xmin", "ymin", "xmax", "ymax", "core_xmax", "core_ymax")}
@@ -50,6 +54,8 @@ def load_plan(path: Path):
 
 
 def tennis_class_ids(names: dict, pattern: str):
+    """Class ids whose name contains `pattern` (e.g. 'tennis' -> DOTA class 4).
+    Other classes (plane, ship, basketball court...) are dropped."""
     ids = [i for i, n in names.items() if pattern.lower() in n.lower()]
     if not ids:
         raise SystemExit(f"no class matching '{pattern}' in model.names: {names}")
@@ -57,6 +63,18 @@ def tennis_class_ids(names: dict, pattern: str):
 
 
 def detections_for_tile(result, tile, res, keep_ids, names, city):
+    """Turn one Ultralytics OBB result into CSV rows, one per tennis detection.
+
+    For each oriented box (centre cx, cy, width w, height h, rotation r in
+    pixels) it computes:
+      - the UTM centre: x = xmin + cx * res, y = ymax - cy * res (image rows
+        grow downwards, northing grows upwards; res = 0.3 m/px);
+      - length and width in metres (the longer side is the length), area and
+        aspect ratio, kept for optional geometric filters;
+      - in_core: centre inside the tile's core (the counting rule);
+      - in_city: centre inside the municipality polygon.
+    Nothing is filtered here except the class: thresholds and flags are
+    applied later, so tuning never needs a new GPU run."""
     obb = result.obb
     if obb is None or len(obb) == 0:
         return []
@@ -91,6 +109,9 @@ def detections_for_tile(result, tile, res, keep_ids, names, city):
 
 
 def main():
+    """Run the model over a folder of tiles in batches and append the detections
+    to one CSV. Resumable: every processed tile id (with or without detections)
+    is written to <out>.done, and tiles already listed there are skipped."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--weights", required=True, help="e.g. models/yolo11m-obb.pt")
@@ -147,6 +168,8 @@ def main():
             results = model.predict([str(c) for c in chunk], imgsz=args.imgsz,
                                     conf=args.conf, iou=args.iou, device=args.device,
                                     quantize="fp16" if args.half else None, verbose=False)
+            # write the rows and mark the tiles done after each batch, so an
+            # interruption loses at most one batch
             for path, r in zip(chunk, results):
                 r.tile_id = path.stem
                 rows = detections_for_tile(r, plan[path.stem], args.res, keep,

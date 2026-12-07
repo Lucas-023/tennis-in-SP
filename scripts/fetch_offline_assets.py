@@ -23,6 +23,8 @@ FONTS = ["Arial.ttf", "Arial.Unicode.ttf"]
 
 
 def main():
+    """Download the DOTA YOLO-OBB weights and the Ultralytics plotting fonts
+    into offline/, to be copied to the GPU machine without internet."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", default="offline")

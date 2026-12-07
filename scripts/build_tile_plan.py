@@ -87,6 +87,9 @@ class BuildingIndex:
         self.n_queries = 0
 
     def any_in(self, x0, y0, x1, y1) -> bool | None:
+        """True/False if the GeoSampa building layer has at least one building
+        in the bbox (a WFS query asking for count=1, answered from the cache
+        when already asked); None if every retry failed."""
         key = f"{x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}"
         if key in self.cache:
             return self.cache[key]
@@ -112,6 +115,8 @@ class BuildingIndex:
 
 
 def fetch_pde_rural_zone(cache: Path):
+    """The Rural Zone of the 2014 Master Plan (PDE) as one polygon in UTM,
+    downloaded once from GeoSampa and cached; defines the rural strata."""
     if not cache.exists():
         r = requests.get(WFS_URL, timeout=300, headers={"User-Agent": USER_AGENT},
                          params={"service": "WFS", "version": "2.0.0",
@@ -221,6 +226,7 @@ def classify_tiles(tiles, index: BuildingIndex, buffer_m, block, workers):
 
 
 def plot_plan(tiles, courts, aoi, path: Path):
+    """plan_map.png: tiles coloured by stratum / sample status, with OSM courts."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -251,6 +257,9 @@ def plot_plan(tiles, courts, aoi, path: Path):
 
 
 def main():
+    """Grid over the municipality -> building flag per tile (WFS, cached) ->
+    strata (PDE rural zone x building flag) and fixed-seed rural samples ->
+    OSM court check -> tiles.csv, osm_courts.csv, summary.json, plan_map.png."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", default="data/tile_plan")
@@ -308,6 +317,8 @@ def main():
         t["empty"] = t["has_building"] is False
 
     def sample(pop, frac):
+        # simple random sample of a fraction of a stratum, fixed seed (sorted ids
+        # first, so the draw does not depend on the order of the tiles)
         n = min(len(pop), math.ceil(frac * len(pop)))
         ids = sorted(t["tile_id"] for t in pop)
         return set(random.Random(args.seed).sample(ids, n))

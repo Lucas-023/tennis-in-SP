@@ -56,8 +56,22 @@ def read_labels(path: Path, px: int):
 
 
 def match_tile(dets, gts, radius_px, core):
-    """Greedy one-to-one matching. dets: [(score, cx, cy)], gts: [(cls, cx, cy)].
-    Returns lists of (kind, item) with kind in TP/FP/FN/IGN, core-filtered."""
+    """Match the detections of one tile to its labelled courts, by centre distance.
+
+    dets: [(score, cx, cy, poly)], gts: [(cls, cx, cy, poly)], in pixels;
+    cls == -1 marks an `uncertain` court that is ignored in the scores.
+    Greedy and one-to-one: detections are taken from the highest score down,
+    and each takes the nearest still-unused label within radius_px (5 m). A
+    label can be matched only once, so two boxes on one court give 1 TP + 1 FP.
+
+    Only objects whose centre is in the tile core are scored (the same rule as
+    the city-wide count), so a court in the overlap is scored only in the tile
+    that counts it:
+      TP  detection matched to a label in the core
+      IGN detection matched to an `uncertain` label (neither TP nor FP)
+      FP  unmatched detection in the core
+      FN  unmatched label in the core (uncertain labels are never FN)
+    Returns [(kind, item)]."""
     (x0, x1), (y0, y1) = core
 
     def in_core(cx, cy):
@@ -88,6 +102,7 @@ def match_tile(dets, gts, radius_px, core):
 
 
 def prf(tp, fp, fn):
+    """Precision, recall and F1 (NaN when undefined, e.g. no detections)."""
     p = tp / (tp + fp) if tp + fp else float("nan")
     r = tp / (tp + fn) if tp + fn else float("nan")
     f1 = 2 * p * r / (p + r) if p + r and not np.isnan(p + r) else float("nan")
@@ -95,6 +110,8 @@ def prf(tp, fp, fn):
 
 
 def save_crops(events, tiles_dir: Path, out: Path, res: float, max_n: int = 60):
+    """Save a 60 x 60 m crop around each FP (magenta box) and FN (cyan box), at
+    most max_n of each, for the error analysis (errors/FP_*.jpg, FN_*.jpg)."""
     from PIL import Image, ImageDraw
     out.mkdir(parents=True, exist_ok=True)
     half = int(30 / res)  # 60 m window
@@ -115,6 +132,9 @@ def save_crops(events, tiles_dir: Path, out: Path, res: float, max_n: int = 60):
 
 
 def main():
+    """Load the set's tiles, labels and predictions; score every threshold from
+    0.05 to 0.95 (sweep, best F1, PR curve); then, at the chosen threshold, write
+    per-tile TP/FP/FN and the error crops."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--pred", required=True, help="CSV from predict_obb.py")
@@ -184,12 +204,15 @@ def main():
         gts_by_tile[t] = gts
 
     def core_px(t):
+        # the core in pixel coordinates of tile t: x from 0 to (core_xmax - xmin) / res,
+        # y from (ymax - core_ymax) / res to the bottom (pixel rows grow southwards)
         r = plan[t]
         xmin, ymax = float(r["xmin"]), float(r["ymax"])
         return ((0.0, (float(r["core_xmax"]) - xmin) / args.res),
                 ((ymax - float(r["core_ymax"])) / args.res, args.tile_px))
 
     def evaluate(th):
+        # all TP/FP/FN/IGN events of the set with detections at score >= th
         events = []
         for t in tile_ids:
             dets = [d for d in by_tile.get(t, []) if d[0] >= th]

@@ -81,6 +81,9 @@ def build_dataset(root: Path, sets: dict, out: Path, target_cls: int):
 
 
 def main():
+    """Build the dataset (symlinked images, labels rewritten to the tennis class),
+    fine-tune with the settings in the module docstring, copy best.pt to
+    models/<name>_best.pt and write train_summary.json."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--weights", required=True, help="DOTA-pretrained OBB weights")

@@ -31,12 +31,15 @@ EPSG = 31983   # SIRGAS 2000 / UTM 23S, metric (same CRS as the tiles)
 
 
 def rings(geom):
+    """Outer rings of a GeoJSON Polygon or MultiPolygon (for drawing the boundary)."""
     if geom["type"] == "Polygon":
         return [geom["coordinates"][0]]
     return [poly[0] for poly in geom["coordinates"]]
 
 
 def load(est_dir: Path, boundary: Path):
+    """Detections as points (centre of each box polygon, lon/lat, with its
+    properties), the estimate and the city boundary."""
     dets = json.loads((est_dir / "detections.geojson").read_text())["features"]
     est = json.loads((est_dir / "estimate.json").read_text())
     bnd = json.loads(boundary.read_text())["features"][0]["geometry"]
@@ -49,6 +52,8 @@ def load(est_dir: Path, boundary: Path):
 
 
 def static_map(pts, bnd, est, out: Path):
+    """Two panels in UTM km: every detection, and a hexbin of detections per
+    ~1 km hexagon (45 hexagons across the city) to show where courts cluster."""
     tr = Transformer.from_crs(4326, EPSG, always_xy=True)
     x, y = tr.transform([p["lon"] for p in pts], [p["lat"] for p in pts])
     x, y = np.asarray(x) / 1000, np.asarray(y) / 1000          # km
@@ -109,6 +114,8 @@ info.addTo(map);
 
 
 def html_map(pts, bnd, est, out: Path):
+    """Fill the HTML template with the points, boundary and summary as inline
+    JSON, so the map is one file (Leaflet and tiles load from the web)."""
     main = est["results"]["main"]
     lo, hi = main["total_difference_ci95"]
     summary = (f"<b>Outdoor tennis courts, São Paulo (2017)</b><br>"

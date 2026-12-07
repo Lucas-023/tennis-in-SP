@@ -39,10 +39,22 @@ FIELDS = ("tile_id,score,cls_name,cx_px,cy_px,w_px,h_px,angle_rad,poly_px,x_utm,
 
 
 def box(cx, cy):
+    """Flat 80 x 36 px box (a court at 0.3 m/px) around a centre, as 8 numbers."""
     return [cx - 40, cy - 18, cx + 40, cy - 18, cx + 40, cy + 18, cx - 40, cy + 18]
 
 
 def make_city(rep, out: Path, plan, args):
+    """Write one synthetic city on the real tile plan and return its true total.
+
+    - True courts per tile: negative binomial with mean lam[stratum] and
+      dispersion cluster_k (small k = most tiles empty, a few with many courts,
+      like clubs).
+    - Audit: the real design (300 urban + 30 + 30 rural tiles, random), with
+      perfect labels.
+    - Detector: each true court is found with probability `recall` (centre
+      jittered by ~1 m), plus Poisson(fp_rate) false positives per tile.
+    Output: pred.csv / pred.done / labels / sets.csv in the same formats as the
+    real pipeline, so estimate_count.py runs on it unchanged."""
     rng, rnd = np.random.default_rng(rep), random.Random(rep)
     lam = {"urban": args.lam_urban, "rural_sample": args.lam_rural,
            "rural_unsampled": args.lam_rural, "rural_empty_sample": args.lam_empty,
@@ -89,6 +101,9 @@ def make_city(rep, out: Path, plan, args):
 
 
 def main():
+    """For each replicate: make a city, run estimate_count.py on it, compare the
+    three estimates with the truth. Summary: mean relative error (bias), its
+    standard error, CI coverage and width."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--plan", default="data/tile_plan/tiles.csv")

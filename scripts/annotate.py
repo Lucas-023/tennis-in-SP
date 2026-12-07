@@ -97,12 +97,15 @@ def box_from_axis(p0, p1):
 
 
 def box_at_centre(cx, cy, res):
+    """Fixed 23.8 x 11 m axis-aligned box around one click (audit 'points'
+    mode: only the centre matters for counting, the box keeps one label format)."""
     hl, hw = COURT_L / res / 2, COURT_W / res / 2
     return np.array([[cx - hl, cy - hw], [cx + hl, cy - hw],
                      [cx + hl, cy + hw], [cx - hl, cy + hw]])
 
 
 def read_labels(path: Path, w: int, h: int):
+    """[[cls, 4x2 corners in pixels]] from a YOLO-OBB file (normalised coords)."""
     items = []
     if path.exists():
         for line in path.read_text().split("\n"):
@@ -128,6 +131,9 @@ def clip_to_tile(pts, w: int, h: int):
 
 
 def write_labels(path: Path, items, w: int, h: int):
+    """Write YOLO-OBB labels (class + 4 normalised corners), clipping boxes to
+    the tile. Atomic (tmp file + rename): a crash never leaves half a file.
+    An empty file means 'reviewed, no court'."""
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = []
     for cls, pts in items:
@@ -157,6 +163,15 @@ def contains(pts, x, y):
 
 # ----------------------------------------------------------------- the tool
 class Annotator:
+    """One matplotlib window that walks through the tiles of a set.
+
+    State: the current tile (idx), its labels (items = [[cls, 4x2 pixels]]),
+    the class used for new labels (cur_cls) and, in 'boxes' mode, the first
+    click of a box waiting for the second (pending). Mouse and keyboard
+    callbacks edit the items; leaving a tile (Enter/n/p) saves its labels and
+    logs the time spent. Labels are always drawn on the 2017 pixel grid, so
+    switching to the 2020 image (t) never moves them."""
+
     def __init__(self, plt, set_dir: Path, tiles, out_dir: Path, mode: str, log_path: Path,
                  alt_dir: Path | None = None, init_from: str | None = None):
         self.plt, self.set_dir, self.tiles = plt, set_dir, tiles
@@ -179,6 +194,8 @@ class Annotator:
         return self.out_dir / f"{tile}.txt"
 
     def load(self, idx):
+        """Open tile idx: images, its labels (initial_items), the core outline
+        (dashed white), the tile border (red) and the grey margin around it."""
         self.idx = max(0, min(idx, len(self.tiles) - 1))
         tile = self.tiles[self.idx]
         self.main = np.asarray(Image.open(self.set_dir / "images" / f"{tile}.jpg").convert("RGB"))
@@ -208,6 +225,9 @@ class Annotator:
         self.redraw()
 
     def initial_items(self, tile):
+        """Labels to start from, in priority order: this tile's own saved labels,
+        then --init-from (e.g. the first audit pass when reviewing), then the
+        pre-labels (boxes mode only). Returns (items, source name)."""
         own = self.label_path(tile)
         if own.exists():
             return read_labels(own, self.w, self.h), "saved"
@@ -230,6 +250,7 @@ class Annotator:
         return "ALT" if self.show_alt else "main"
 
     def shown_image(self):
+        """The 2017 or the alternative image, optionally contrast-stretched (e)."""
         raw = self.alt if (self.show_alt and self.alt is not None) else self.main
         if not self.enhance:
             return raw
@@ -238,6 +259,8 @@ class Annotator:
         return (np.clip((img - lo) / max(hi - lo, 1), 0, 1) * 255).astype(np.uint8)
 
     def save(self):
+        """Write this tile's labels and append one row to annotate_log.csv
+        (tile, courts, seconds spent): the source of the labelling-time figures."""
         tile = self.tiles[self.idx]
         write_labels(self.label_path(tile), self.items, self.w, self.h)
         new = not self.log_path.exists()
@@ -253,6 +276,8 @@ class Annotator:
 
     # -- drawing
     def redraw(self):
+        """Redraw the labels (circles in points mode, boxes otherwise, coloured
+        by class), the pending first click, and the status line in the title."""
         for a in self.overlays:
             a.remove()
         self.overlays = []
@@ -279,6 +304,8 @@ class Annotator:
 
     # -- picking
     def item_under(self, x, y):
+        """Index of the label nearest to (x, y): inside its box, or within
+        PICK_PX of its centre; None if there is none."""
         best, best_d = None, None
         for k, (_, pts) in enumerate(self.items):
             cx, cy = pts.mean(0)
@@ -290,6 +317,8 @@ class Annotator:
 
     # -- events
     def on_click(self, ev):
+        """Left click: add a point (points mode), or the 1st / 2nd baseline
+        midpoint of a box (boxes mode). Right click: delete the label under it."""
         if ev.inaxes is not self.ax or ev.xdata is None:
             return
         x, y = ev.xdata, ev.ydata
@@ -320,6 +349,8 @@ class Annotator:
             self.preview = None
 
     def on_move(self, ev):
+        """Track the mouse (keys act on the label under it) and, between the two
+        clicks of a box, draw a dotted preview of the box."""
         if ev.inaxes is not self.ax or ev.xdata is None:
             return
         self.mouse = (ev.xdata, ev.ydata)
@@ -340,6 +371,7 @@ class Annotator:
         self.zoom(ev.xdata, ev.ydata, ev.button == "up")
 
     def zoom(self, cx, cy, zoom_in):
+        """Zoom by 1.5x around (cx, cy); never wider than the tile + margin."""
         f = 1 / 1.5 if zoom_in else 1.5
         x0, x1 = self.ax.get_xlim()
         y0, y1 = self.ax.get_ylim()
@@ -362,6 +394,10 @@ class Annotator:
         self.ax.set_ylim(self.h + m, -m)
 
     def on_key(self, ev):
+        """Keyboard commands (also listed at the bottom of the window): 1-3 class
+        (and re-class the label under the mouse), Enter/n next, p previous, x
+        delete, u undo, Esc cancel a box, r reload pre-labels, e contrast,
+        t switch image, +/-/0 zoom, h help, q quit."""
         k = ev.key
         if k in ("1", "2", "3"):
             self.cur_cls = int(k) - 1
@@ -422,6 +458,9 @@ class Annotator:
 
 
 def main():
+    """Pick the tiles to show (all, --tiles, --only-class, or a --sample
+    re-check), open the
+    first unreviewed one and start the Annotator window."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--set", required=True, help="audit, dev or train")

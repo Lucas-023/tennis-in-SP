@@ -29,11 +29,12 @@ number of filtered detections whose centre lies in a processed tile's core.
        c_s = sum(true) / sum(pred) = (TP+FN)/(TP+FP) = precision/recall,
        total_s = N_s * (D_s / n_s) * c_s.
    Intuitive but biased upwards with rare, clustered courts (E[1/X] > 1/E[X]);
-   ~+3 % in the simulation. Falls back to (1) where sum(pred) = 0.
+   ~+5 % in the simulation. Falls back to (1) where sum(pred) = 0.
    Check: pure EXPANSION estimator, model-free,
        total_s = N_s * mean_audit_s(y).
-   Unbiased but much noisier (courts are rare and clustered); it should agree
-   with (1) within its wider interval.
+   Unbiased but much noisier (courts are rare and clustered), and it inherits
+   any luck of the audit draw, which (1) corrects with the model's count on
+   every tile.
 
 3) Uncertainty: stratified bootstrap (default 2000 replicates) that resamples
    TILES, not courts, because courts cluster in clubs: the audit tiles within
@@ -82,6 +83,9 @@ log = logging.getLogger("estimate")
 
 
 def load_inputs(args):
+    """Read the tile plan, the audit tile ids, the processed tiles (<pred>.done)
+    and the detections kept by the filters (score >= threshold, optional
+    area/aspect, centre inside the city), grouped by tile."""
     with open(args.plan) as f:
         plan = {r["tile_id"]: r for r in csv.DictReader(f)}
     with open(args.sets) as f:
@@ -103,7 +107,11 @@ def load_inputs(args):
 
 
 def audit_table(audit, plan, dets, labels_dir, args, positive):
-    """Per audit tile: stratum, predicted (in core) and true (in core) counts."""
+    """Per audit tile: stratum, predicted (x) and true (y) counts in the core.
+
+    Uses the same matching as evaluate_detections.match_tile (centres within
+    5 m, core only), so TP/FP/FN are also available; `positive` is the set of
+    label classes that count as courts under the definition being estimated."""
     rows = []
     for t in audit:
         r = plan[t]
@@ -120,8 +128,18 @@ def audit_table(audit, plan, dets, labels_dir, args, positive):
 
 
 def point_estimate(audit_rows, strata, rng=None):
-    """strata[s] = dict(N, n, D_tiles=list of per-processed-tile detection counts).
-    With rng, audit tiles and rural sample tiles are resampled (one bootstrap draw)."""
+    """Difference, ratio and expansion estimates per stratum and in total.
+
+    strata[s] = dict(N = tiles in the city, n = processed tiles,
+                     D_tiles = detections per processed tile, core only).
+    Per stratum, with x/y the predicted/true counts of its audit tiles:
+      difference = N * (D/n + mean(y - x))   (main estimate)
+      ratio      = N * (D/n) * sum(y)/sum(x)
+      expansion  = N * mean(y)               (ignores the model)
+    With rng this is one bootstrap replicate: the audit tiles of each stratum
+    are resampled with replacement, and so are the processed tiles of the rural
+    strata (which are samples); the urban stratum is a census, so its D is
+    fixed."""
     by_s = defaultdict(list)
     for r in audit_rows:
         by_s[r["stratum"]].append(r)
@@ -155,11 +173,15 @@ def point_estimate(audit_rows, strata, rng=None):
 
 
 def ci(values):
+    """Percentile 95 % interval of bootstrap replicates (NaNs dropped)."""
     v = np.asarray([x for x in values if not math.isnan(x)])
     return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] if len(v) else [None, None]
 
 
 def main():
+    """Build the strata and the audit table, then for each court definition
+    compute the point estimate and its bootstrap CI; write estimate.json,
+    estimate.md, audit_tiles.csv and detections.geojson."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--pred", required=True)
@@ -216,6 +238,8 @@ def main():
     for name, positive in DEFINITIONS.items():
         rows = audit_table(audit, plan, dets, Path(args.labels), args, positive)
         est = point_estimate(rows, strata)
+        # bootstrap: the same estimate recomputed on resampled tiles; the 2.5 and
+        # 97.5 percentiles of the replicates give the 95 % CI
         boots = [point_estimate(rows, strata, rng) for _ in range(args.bootstrap)]
         tp, fp, fn = (sum(r[k] for r in rows) for k in ("TP", "FP", "FN"))
         res = {
@@ -273,6 +297,7 @@ def main():
 
 
 def write_report(path, results, filters, args):
+    """estimate.md: the totals per definition and the per-stratum table."""
     def f(x):
         return "—" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:,.0f}"
     lines = ["# Estimate: outdoor tennis courts in São Paulo (2017 imagery)", "",
@@ -304,6 +329,8 @@ def write_report(path, results, filters, args):
 
 
 def write_geojson(path, dets, plan, res=0.3):
+    """detections.geojson: the counted detections (core only) as WGS84 polygons
+    (pixel -> UTM with the tile origin, then UTM 23S -> lon/lat), for the map."""
     from pyproj import Transformer
     tr = Transformer.from_crs(31983, 4326, always_xy=True)
     feats = []

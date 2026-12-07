@@ -35,6 +35,8 @@ log = logging.getLogger("prelabels")
 
 
 def main():
+    """Merge the zero-shot model boxes (score >= --min-score) with the OSM boxes
+    that no detection covers, one YOLO-OBB file per tile in <set>/labels_pre/."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--set", required=True, choices=["dev", "train"])

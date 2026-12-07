@@ -44,7 +44,9 @@ CROPS_M = (90.0, 220.0)        # crop sizes (metres) toggled with z
 
 
 def load_population(pred: Path, threshold: float):
-    """The detections the estimate counts: same filters as estimate_count.py."""
+    """The detections the estimate counts: same filters as estimate_count.py
+    (score >= threshold, centre in a tile core, inside the city), sorted so the
+    seeded sample is reproducible."""
     with open(pred) as f:
         rows = [r for r in csv.DictReader(f)
                 if float(r["score"]) >= threshold and r["in_core"] == "1"
@@ -54,10 +56,13 @@ def load_population(pred: Path, threshold: float):
 
 
 def det_key(r):
+    """Stable id of a detection (tile + pixel centre), the key of the answers CSV."""
     return f'{r["tile_id"]}:{float(r["cx_px"]):.1f}:{float(r["cy_px"]):.1f}'
 
 
 def wilson(k: int, n: int, z: float = 1.96):
+    """Wilson score interval for a proportion k/n. Unlike the normal
+    approximation it stays inside [0, 1] and is valid at k = n (200/200)."""
     if n == 0:
         return float("nan"), float("nan")
     p = k / n
@@ -68,6 +73,7 @@ def wilson(k: int, n: int, z: float = 1.96):
 
 
 def read_answers(path: Path):
+    """Answers saved so far: det_key -> row."""
     if not path.exists():
         return {}
     with open(path) as f:
@@ -75,6 +81,7 @@ def read_answers(path: Path):
 
 
 def write_answers(path: Path, answers: dict):
+    """Save all answers atomically (tmp file + rename) after every key press."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", newline="") as f:
@@ -86,6 +93,9 @@ def write_answers(path: Path, answers: dict):
 
 
 def report(answers: dict, D: int, recall: float):
+    """Print the answer counts and, per court definition, the precision P with
+    its Wilson CI, D * P (true courts among the D detections, needs no recall)
+    and D * P / R (total, with R the dev recall)."""
     vals = [a["answer"] for a in answers.values()]
     n = len(vals)
     print(f"\nreviewed {n} detections (population D = {D})")
@@ -105,6 +115,10 @@ def report(answers: dict, D: int, recall: float):
 
 
 class Reviewer:
+    """Matplotlib window showing one sampled detection at a time: a crop of the
+    2017 tile centred on it, with the predicted box in yellow. A key records the
+    answer, saves the CSV and moves to the next detection."""
+
     def __init__(self, plt, sample, images: Path, answers: dict, out: Path):
         self.plt, self.sample, self.images = plt, sample, images
         self.answers, self.out = answers, out
@@ -120,11 +134,13 @@ class Reviewer:
         self.show()
 
     def tile(self, tid):
+        """Tile image as an array (only the last tile is kept in memory)."""
         if tid not in self.cache:
             self.cache = {tid: np.asarray(Image.open(self.images / f"{tid}.jpg").convert("RGB"))}
         return self.cache[tid]
 
     def show(self):
+        """Draw the current detection: 90 m or 220 m crop (z), contrast (e)."""
         r = self.sample[self.idx]
         img = self.tile(r["tile_id"])
         h, w = img.shape[:2]
@@ -153,6 +169,8 @@ class Reviewer:
         self.fig.canvas.draw_idle()
 
     def on_key(self, ev):
+        """Answer keys (1/2/3/0/x/d) save and advance; b goes back, z/e change
+        the view, q quits."""
         k = ev.key
         r = self.sample[self.idx]
         if k in ANSWERS:
@@ -182,11 +200,14 @@ class Reviewer:
 
 
 def main():
+    """Draw the seeded sample from the counted detections, open the review
+    window (unless --report), then print the precision report."""
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--pred", required=True, help="city-wide CSV from predict_obb.py")
     p.add_argument("--threshold", type=float, required=True, help="the one used in the estimate")
     p.add_argument("--images", default="data/orthophotos_2017/tiles")
+    # same population and seed every run: the review can stop and resume
     p.add_argument("--n", type=int, default=200, help="sample size")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="data/annotation/detection_check.csv")
