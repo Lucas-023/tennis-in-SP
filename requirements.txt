@@ -1,8 +1,12 @@
-numpy
-requests
-shapely>=2.0
-pyproj
-pillow
-matplotlib
-ultralytics==8.4.226
-polars
+# Python >= 3.10. Versions in comments are the ones the results were produced with.
+# GPU: install the PyTorch build for your CUDA driver first (https://pytorch.org);
+# ultralytics otherwise pulls a default torch.
+
+numpy               # arrays, estimator and bootstrap (tested 2.3)
+requests            # GeoSampa WMS/WFS and OSM Overpass downloads (tested 2.32)
+shapely>=2.0        # tile grid, boundary tests, box geometry; 2.x for shapely.prepare (tested 2.2)
+pyproj              # UTM 23S (EPSG:31983) <-> WGS84 (tested 3.8)
+pillow              # read/write tiles, stitch WMS pieces, error crops (tested 11.3)
+matplotlib          # plots, maps, and the labelling/review windows (tested 3.10)
+ultralytics==8.4.226  # YOLO11-OBB training and inference; brings torch, torchvision, opencv
+polars              # needed by ultralytics to draw the training curves at the end of train_obb.py

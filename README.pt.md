@@ -118,6 +118,34 @@ pip install -r requirements.txt
   inferência na cidade usaram uma V100.
 - Rode todos os comandos a partir da raiz do repositório.
 
+### Dependências
+
+Todas em [`requirements.txt`](requirements.txt); as versões são as usadas para
+produzir os resultados.
+
+| Pacote | Para quê | Usado por | Testado |
+|---|---|---|---|
+| `numpy` | arrays, estimadores, bootstrap | quase todos os scripts | 2.3 |
+| `requests` | WMS/WFS do GeoSampa, Overpass do OSM, limite do IBGE | `download_orthophotos`, `build_tile_plan`, `geo_common` | 2.32 |
+| `shapely` ≥ 2.0 | grade de tiles, ponto em polígono, geometria das caixas | `geo_common`, `build_tile_plan`, `predict_obb`, `annotate`, ... | 2.2 |
+| `pyproj` | UTM 23S (EPSG:31983) ↔ WGS84 | `geo_common`, `estimate_count`, `make_map` | 3.8 |
+| `pillow` | tiles, montagem dos pedaços do WMS, recortes de erros | `download_orthophotos`, `evaluate_detections`, `annotate` | 11.3 |
+| `matplotlib` | gráficos, mapas, janelas de anotação e revisão | `evaluate_detections`, `make_map`, `annotate`, `check_detections` | 3.10 |
+| `ultralytics` 8.4.226 | treino e inferência do YOLO11-OBB | `train_obb`, `predict_obb`, `fetch_offline_assets` | 8.4.226 |
+| `torch`, `torchvision` | backend de deep learning (instalado pelo ultralytics) | `train_obb`, `predict_obb` | 2.5.1 / 0.20.1 (máquina com GPU) |
+| `polars` | gráficos das curvas de treino dentro do ultralytics | `train_obb` | 1.33 |
+
+- **Ferramentas interativas** (`annotate.py`, `check_detections.py`) abrem uma
+  janela do matplotlib com o backend Tk: no Linux instale o pacote do sistema
+  `python3-tk` (ex.: `sudo apt install python3-tk`). O resto roda sem tela.
+- **O que cada ponto de entrada precisa:** a demo (A) usa só `numpy`, `pyproj`,
+  `pillow` e `matplotlib`; o modelo (B) acrescenta `ultralytics`, um
+  PyTorch com CUDA e `polars`; o pipeline completo (C) acrescenta `requests` e
+  acesso à internet.
+- **Máquina com GPU sem internet:** os pacotes em `offline/wheels/` são
+  instalados com `pip install --no-index --no-deps offline/wheels/*.whl` numa
+  máquina que já tenha PyTorch, NumPy e OpenCV.
+
 ### Três pontos de entrada
 
 | | O que reproduz | Precisa de | Tempo |

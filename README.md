@@ -113,6 +113,35 @@ pip install -r requirements.txt
   requirements. Training and city-wide inference used one V100.
 - Run every command from the repository root.
 
+### Dependencies
+
+All in [`requirements.txt`](requirements.txt); versions are the ones the
+results were produced with.
+
+| Package | Used for | Used by | Tested |
+|---|---|---|---|
+| `numpy` | arrays, estimators, bootstrap | most scripts | 2.3 |
+| `requests` | GeoSampa WMS/WFS, OSM Overpass, IBGE boundary | `download_orthophotos`, `build_tile_plan`, `geo_common` | 2.32 |
+| `shapely` ≥ 2.0 | tile grid, point-in-polygon, box geometry | `geo_common`, `build_tile_plan`, `predict_obb`, `annotate`, ... | 2.2 |
+| `pyproj` | UTM 23S (EPSG:31983) ↔ WGS84 | `geo_common`, `estimate_count`, `make_map` | 3.8 |
+| `pillow` | tiles, stitching WMS pieces, error crops | `download_orthophotos`, `evaluate_detections`, `annotate` | 11.3 |
+| `matplotlib` | plots, maps, labelling and review windows | `evaluate_detections`, `make_map`, `annotate`, `check_detections` | 3.10 |
+| `ultralytics` 8.4.226 | YOLO11-OBB training and inference | `train_obb`, `predict_obb`, `fetch_offline_assets` | 8.4.226 |
+| `torch`, `torchvision` | deep learning backend (installed by ultralytics) | `train_obb`, `predict_obb` | 2.5.1 / 0.20.1 (GPU machine) |
+| `polars` | training-curve plots inside ultralytics | `train_obb` | 1.33 |
+
+- **Interactive tools** (`annotate.py`, `check_detections.py`) open a
+  matplotlib window with the Tk backend: on Linux install the system package
+  `python3-tk` (e.g. `sudo apt install python3-tk`). Everything else runs
+  headless.
+- **What each entry point needs:** the demo (A) uses only `numpy`, `pyproj`,
+  `pillow` and `matplotlib`; the model (B) adds `ultralytics`, a
+  CUDA PyTorch and `polars`; the full pipeline (C) adds `requests` and internet
+  access.
+- **Offline GPU machine:** the wheels in `offline/wheels/` are installed with
+  `pip install --no-index --no-deps offline/wheels/*.whl` on a machine that
+  already has PyTorch, NumPy and OpenCV.
+
 ### Three entry points
 
 | | What it reproduces | Needs | Time |
