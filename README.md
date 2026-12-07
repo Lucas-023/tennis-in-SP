@@ -2,7 +2,7 @@
 
 **English** | [Português](README.pt.md)
 
-**Answer: about 1,490 outdoor tennis courts (95 % CI 1,320–1,706)** in the
+**Answer: about 1,486 outdoor tennis courts (95 % CI 1,320–1,706)** in the
 municipality of São Paulo, as seen on the 2017 aerial orthophotos of the city.
 Conservative range: **1,124–1,724** (before the audit disagreements were
 re-examined; see [report §6](docs/report.md#6-estimate)).
