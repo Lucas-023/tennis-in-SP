@@ -1,0 +1,116 @@
+2026-12-03 06:57:29,643 INFO AOI 1521.2 km2, 22182 tiles
+2026-12-03 06:58:29,706 WARNING Overpass https://overpass-api.de/api/interpreter failed: HTTPError('502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter')
+2026-12-03 06:58:33,187 WARNING Overpass https://overpass.kumi.systems/api/interpreter failed: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+2026-12-03 06:59:06,296 WARNING Overpass https://overpass-api.de/api/interpreter failed: HTTPError('502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter')
+2026-12-03 06:59:08,616 WARNING Overpass https://overpass.kumi.systems/api/interpreter failed: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+2026-12-03 07:00:13,128 WARNING Overpass https://overpass-api.de/api/interpreter failed: HTTPError('502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter')
+2026-12-03 07:00:15,380 WARNING Overpass https://overpass.kumi.systems/api/interpreter failed: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+2026-12-03 07:01:32,391 INFO AOI 1521.2 km2, 22182 tiles
+2026-12-03 07:01:32,479 INFO PDE rural zone 432.6 km2 | OSM tennis courts in AOI: 640
+2026-12-03 07:02:46,159 INFO OSM court -> nearest building distance: {'<=0': 389, '<=100': 7, '<=25': 213, '<=50': 28, '>500': 3}
+2026-12-03 07:03:18,268 INFO blocks: 420 (102 without any building)
+2026-12-03 07:03:56,808 INFO per-tile building checks: 500/17910
+2026-12-03 07:04:33,515 INFO per-tile building checks: 1000/17910
+2026-12-03 07:05:12,247 INFO per-tile building checks: 1500/17910
+2026-12-03 07:05:50,753 INFO per-tile building checks: 2000/17910
+2026-12-03 07:06:29,847 INFO per-tile building checks: 2500/17910
+2026-12-03 07:07:07,169 INFO per-tile building checks: 3000/17910
+2026-12-03 07:07:44,292 INFO per-tile building checks: 3500/17910
+2026-12-03 07:08:21,660 INFO per-tile building checks: 4000/17910
+2026-12-03 07:08:59,275 INFO per-tile building checks: 4500/17910
+2026-12-03 07:09:36,450 INFO per-tile building checks: 5000/17910
+2026-12-03 07:10:12,866 INFO per-tile building checks: 5500/17910
+2026-12-03 07:10:49,508 INFO per-tile building checks: 6000/17910
+2026-12-03 07:11:26,182 INFO per-tile building checks: 6500/17910
+2026-12-03 07:12:03,952 INFO per-tile building checks: 7000/17910
+2026-12-03 07:12:41,577 INFO per-tile building checks: 7500/17910
+2026-12-03 07:13:17,697 INFO per-tile building checks: 8000/17910
+2026-12-03 07:13:56,042 INFO per-tile building checks: 8500/17910
+2026-12-03 07:14:33,390 INFO per-tile building checks: 9000/17910
+2026-12-03 07:15:14,132 INFO per-tile building checks: 9500/17910
+2026-12-03 07:15:50,100 INFO per-tile building checks: 10000/17910
+2026-12-03 07:16:28,160 INFO per-tile building checks: 10500/17910
+2026-12-03 07:17:50,545 INFO per-tile building checks: 11000/17910
+2026-12-03 07:27:38,990 WARNING building query 342450.4,7395461.6,342957.6,7395968.8 failed (ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))), attempt 1
+2026-12-03 07:39:44,932 INFO AOI 1521.2 km2, 22182 tiles
+2026-12-03 07:39:45,019 INFO PDE rural zone 432.6 km2 | OSM tennis courts in AOI: 640
+2026-12-03 07:39:45,041 INFO OSM court -> nearest building distance: {'<=0': 389, '<=100': 7, '<=25': 213, '<=50': 28, '>500': 3}
+2026-12-03 07:39:45,062 INFO blocks: 420 (102 without any building)
+2026-12-03 07:39:45,073 INFO per-tile building checks: 500/17910
+2026-12-03 07:39:45,081 INFO per-tile building checks: 1000/17910
+2026-12-03 07:39:45,089 INFO per-tile building checks: 1500/17910
+2026-12-03 07:39:45,096 INFO per-tile building checks: 2000/17910
+2026-12-03 07:39:45,100 INFO per-tile building checks: 2500/17910
+2026-12-03 07:39:45,110 INFO per-tile building checks: 3000/17910
+2026-12-03 07:39:45,119 INFO per-tile building checks: 3500/17910
+2026-12-03 07:39:45,128 INFO per-tile building checks: 4000/17910
+2026-12-03 07:39:45,139 INFO per-tile building checks: 4500/17910
+2026-12-03 07:39:45,143 INFO per-tile building checks: 5000/17910
+2026-12-03 07:39:45,151 INFO per-tile building checks: 5500/17910
+2026-12-03 07:39:45,165 INFO per-tile building checks: 6000/17910
+2026-12-03 07:39:45,179 INFO per-tile building checks: 6500/17910
+2026-12-03 07:39:45,193 INFO per-tile building checks: 7000/17910
+2026-12-03 07:39:45,201 INFO per-tile building checks: 7500/17910
+2026-12-03 07:39:45,214 INFO per-tile building checks: 8000/17910
+2026-12-03 07:39:45,228 INFO per-tile building checks: 8500/17910
+2026-12-03 07:39:45,267 INFO per-tile building checks: 9000/17910
+2026-12-03 07:39:45,276 INFO per-tile building checks: 9500/17910
+2026-12-03 07:39:45,289 INFO per-tile building checks: 10000/17910
+2026-12-03 07:39:45,303 INFO per-tile building checks: 10500/17910
+2026-12-03 07:39:45,313 INFO per-tile building checks: 11000/17910
+2026-12-03 07:40:12,774 INFO per-tile building checks: 11500/17910
+2026-12-03 07:40:59,496 INFO per-tile building checks: 12000/17910
+2026-12-03 07:41:46,097 INFO per-tile building checks: 12500/17910
+2026-12-03 07:42:33,404 INFO per-tile building checks: 13000/17910
+2026-12-03 07:43:20,766 INFO per-tile building checks: 13500/17910
+2026-12-03 07:44:13,251 INFO per-tile building checks: 14000/17910
+2026-12-03 07:45:03,634 INFO per-tile building checks: 14500/17910
+2026-12-03 07:45:56,988 INFO per-tile building checks: 15000/17910
+2026-12-03 07:46:47,059 INFO per-tile building checks: 15500/17910
+2026-12-03 07:47:34,780 INFO per-tile building checks: 16000/17910
+2026-12-03 07:48:22,194 INFO per-tile building checks: 16500/17910
+2026-12-03 07:49:10,690 INFO per-tile building checks: 17000/17910
+2026-12-03 07:50:02,754 INFO per-tile building checks: 17500/17910
+2026-12-03 07:51:00,294 INFO summary: {"tiles_total": 22182, "tiles_by_status": {"excluded": 6857, "rural_sample": 164, "rural_unsampled": 654, "urban": 14507}, "tiles_to_download": 14671, "rural_stratum": {"N_tiles": 818, "n_sampled": 164, "upper_bound_95_if_zero_found": 15.0}, "osm_courts_by_tile_status": {"urban": 632, "rural_unsampled": 5, "excluded": 3}}
+2026-12-03 07:51:00,294 WARNING 3 OSM courts fall in excluded tiles: inspect osm_courts.csv and consider a larger --buffer-m
+2026-12-03 09:12:15,870 INFO AOI 1521.2 km2, 22182 tiles
+2026-12-03 09:12:16,027 INFO PDE rural zone 432.6 km2 | OSM tennis courts in AOI: 640
+2026-12-03 09:12:16,073 INFO OSM court -> nearest building distance: {'<=0': 389, '<=100': 7, '<=25': 213, '<=50': 28, '>500': 3}
+2026-12-03 09:12:16,108 INFO blocks: 420 (102 without any building)
+2026-12-03 09:12:16,130 INFO per-tile building checks: 500/17910
+2026-12-03 09:12:16,140 INFO per-tile building checks: 1000/17910
+2026-12-03 09:12:16,151 INFO per-tile building checks: 1500/17910
+2026-12-03 09:12:16,161 INFO per-tile building checks: 2000/17910
+2026-12-03 09:12:16,172 INFO per-tile building checks: 2500/17910
+2026-12-03 09:12:16,182 INFO per-tile building checks: 3000/17910
+2026-12-03 09:12:16,199 INFO per-tile building checks: 3500/17910
+2026-12-03 09:12:16,210 INFO per-tile building checks: 4000/17910
+2026-12-03 09:12:16,220 INFO per-tile building checks: 4500/17910
+2026-12-03 09:12:16,231 INFO per-tile building checks: 5000/17910
+2026-12-03 09:12:16,248 INFO per-tile building checks: 5500/17910
+2026-12-03 09:12:16,258 INFO per-tile building checks: 6000/17910
+2026-12-03 09:12:16,269 INFO per-tile building checks: 6500/17910
+2026-12-03 09:12:16,281 INFO per-tile building checks: 7000/17910
+2026-12-03 09:12:16,298 INFO per-tile building checks: 7500/17910
+2026-12-03 09:12:16,309 INFO per-tile building checks: 8000/17910
+2026-12-03 09:12:16,319 INFO per-tile building checks: 8500/17910
+2026-12-03 09:12:16,330 INFO per-tile building checks: 9000/17910
+2026-12-03 09:12:16,347 INFO per-tile building checks: 9500/17910
+2026-12-03 09:12:16,357 INFO per-tile building checks: 10000/17910
+2026-12-03 09:12:16,368 INFO per-tile building checks: 10500/17910
+2026-12-03 09:12:16,378 INFO per-tile building checks: 11000/17910
+2026-12-03 09:12:16,395 INFO per-tile building checks: 11500/17910
+2026-12-03 09:12:16,405 INFO per-tile building checks: 12000/17910
+2026-12-03 09:12:16,416 INFO per-tile building checks: 12500/17910
+2026-12-03 09:12:16,432 INFO per-tile building checks: 13000/17910
+2026-12-03 09:12:16,471 INFO per-tile building checks: 13500/17910
+2026-12-03 09:12:16,480 INFO per-tile building checks: 14000/17910
+2026-12-03 09:12:16,496 INFO per-tile building checks: 14500/17910
+2026-12-03 09:12:16,506 INFO per-tile building checks: 15000/17910
+2026-12-03 09:12:16,517 INFO per-tile building checks: 15500/17910
+2026-12-03 09:12:16,528 INFO per-tile building checks: 16000/17910
+2026-12-03 09:12:16,544 INFO per-tile building checks: 16500/17910
+2026-12-03 09:12:16,555 INFO per-tile building checks: 17000/17910
+2026-12-03 09:12:16,566 INFO per-tile building checks: 17500/17910
+2026-12-03 09:12:33,791 INFO summary: {"tiles_total": 22182, "tiles_by_status": {"urban": 16147, "rural_empty_unsampled": 4695, "rural_empty_sample": 522, "rural_sample": 164, "rural_unsampled": 654}, "tiles_to_download": 16833, "sampled_strata": {"rural_built": {"N_tiles": 818, "n_sampled": 164, "upper_bound_95_if_zero_found": 15.0}, "rural_empty": {"N_tiles": 5217, "n_sampled": 522, "upper_bound_95_if_zero_found": 30.0}}, "osm_courts_by_tile_status": {"urban": 634, "rural_unsampled": 5, "rural_empty_unsampled": 1}}
+2026-12-03 09:12:33,793 WARNING 3 OSM courts fall in tiles flagged empty by the building layer (layer holes); see osm_courts.csv

@@ -1,0 +1,4 @@
+2026-12-04 11:03:59,809 INFO new selection: 360 audit, 100 dev (seed 2017)
+2026-12-04 11:03:59,822 INFO added train set: 300 tiles (223 with OSM courts available, seed 2018)
+2026-12-04 11:04:02,693 INFO images copied now: 760 | still not downloaded: 0 | OSM pre-labels written: 400
+2026-12-04 11:04:02,693 INFO sets {'audit': 360, 'dev': 100, 'train': 300} -> data/annotation

@@ -1,0 +1,85 @@
+{
+  "args": {
+    "weights": "offline/models/yolo11s-obb.pt",
+    "name": "y11s_1024",
+    "root": "data/annotation",
+    "train_set": "train",
+    "val_set": "dev",
+    "project": "runs/train",
+    "imgsz": 1024,
+    "epochs": 100,
+    "patience": 25,
+    "batch": 8,
+    "lr0": 0.002,
+    "device": "1",
+    "workers": 8,
+    "seed": 0,
+    "new_head": false,
+    "min_train_tiles": 50
+  },
+  "dataset": {
+    "train": {
+      "set": "train",
+      "tiles": 300,
+      "courts": 557,
+      "empty_tiles": 130,
+      "unlabelled_skipped": 0,
+      "courts_by_label": {
+        "tennis_court": 538,
+        "tennis_court_multiuso": 18,
+        "tennis_court_uncertain": 1
+      }
+    },
+    "val": {
+      "set": "dev",
+      "tiles": 100,
+      "courts": 153,
+      "empty_tiles": 33,
+      "unlabelled_skipped": 0,
+      "courts_by_label": {
+        "tennis_court": 135,
+        "tennis_court_multiuso": 5,
+        "tennis_court_uncertain": 13
+      }
+    }
+  },
+  "names": {
+    "0": "plane",
+    "1": "ship",
+    "2": "storage tank",
+    "3": "baseball diamond",
+    "4": "tennis court",
+    "5": "basketball court",
+    "6": "ground track field",
+    "7": "harbor",
+    "8": "bridge",
+    "9": "large vehicle",
+    "10": "small vehicle",
+    "11": "helicopter",
+    "12": "roundabout",
+    "13": "soccer ball field",
+    "14": "swimming pool"
+  },
+  "target_class": 4,
+  "best_epoch_metrics": {
+    "epoch": 49.0,
+    "time": 531.181,
+    "train/box_loss": 0.9052,
+    "train/cls_loss": 0.65139,
+    "train/dfl_loss": 1.47456,
+    "train/angle_loss": 0.02312,
+    "metrics/precision(B)": 0.914,
+    "metrics/recall(B)": 0.84314,
+    "metrics/mAP50(B)": 0.91209,
+    "metrics/mAP50-95(B)": 0.66695,
+    "val/box_loss": 0.97404,
+    "val/cls_loss": 0.68579,
+    "val/dfl_loss": 1.58863,
+    "val/angle_loss": 0.01867,
+    "lr/pg0": 0.00107216,
+    "lr/pg1": 0.00107216,
+    "lr/pg2": 0.00107216
+  },
+  "train_minutes": 11.7,
+  "best_weights": "models/y11s_1024_best.pt"
+}

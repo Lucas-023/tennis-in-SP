@@ -1,0 +1,3 @@
+2026-12-06 15:55:19,703 INFO tiles 360 | labelled courts by class {0: 8, 1: 5, 2: 1} | uncertain ignored
+2026-12-06 15:55:19,704 INFO best F1 0.667 at threshold 0.70 (P 0.667, R 0.667, TP 6 FP 3 FN 3)
+2026-12-06 15:55:20,467 INFO wrote runs/city/eval_m_audit

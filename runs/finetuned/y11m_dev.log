@@ -1,0 +1,4 @@
+2026-12-06 15:34:15,896 INFO 100 tiles in data/annotation/dev/images, 0 already done, 100 to process
+2026-12-06 15:34:16,045 INFO weights models/y11m_1024_best.pt | kept 1 class(es) {4: 'tennis court'} | conf>=0.05 imgsz 1024 fp16=False
+2026-12-06 15:34:23,829 INFO 100/100 tiles, 240 detections (12.8 tiles/s)
+2026-12-06 15:34:23,829 INFO done: 240 new detections -> runs/finetuned/y11m_dev.csv

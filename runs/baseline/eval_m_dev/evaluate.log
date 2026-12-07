@@ -1,0 +1,3 @@
+2026-12-06 01:03:10,310 INFO tiles 100 | labelled courts by class {0: 135, 1: 5, 2: 13} | uncertain ignored
+2026-12-06 01:03:10,310 INFO best F1 0.761 at threshold 0.15 (P 0.806, R 0.722, TP 83 FP 20 FN 32)
+2026-12-06 01:03:12,259 INFO wrote runs/baseline/eval_m_dev

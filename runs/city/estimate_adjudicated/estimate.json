@@ -1,0 +1,240 @@
+{
+  "pred": "runs/city/y11m_city.csv",
+  "labels": "data/annotation/audit/labels_adjudicated",
+  "filters": {
+    "threshold": 0.7,
+    "min_area": 0.0,
+    "max_area": 1000000000.0,
+    "min_aspect": 0.0,
+    "max_aspect": 1000000000.0,
+    "match_m": 5.0
+  },
+  "bootstrap": 2000,
+  "seed": 0,
+  "definitions": {
+    "main": [
+      0,
+      1,
+      2
+    ],
+    "no_uncertain": [
+      0,
+      1
+    ],
+    "strict": [
+      0
+    ]
+  },
+  "results": {
+    "main": {
+      "audit": {
+        "tiles": 360,
+        "true": 11,
+        "pred": 9,
+        "TP": 8,
+        "FP": 1,
+        "FN": 3,
+        "precision": 0.8888888888888888,
+        "recall": 0.7272727272727273
+      },
+      "ratio_correction_c": {
+        "urban": 1.375,
+        "rural_built": 0.0,
+        "rural_empty": NaN
+      },
+      "total_difference": 1486.1911382113822,
+      "total_ratio": 1852.125,
+      "total_expansion": 592.0566666666666,
+      "total_difference_ci95": [
+        1319.7333333333333,
+        1706.4722764227643
+      ],
+      "total_ratio_ci95": [
+        1347.0,
+        3367.5
+      ],
+      "total_expansion_ci95": [
+        269.1166666666667,
+        1022.6433333333334
+      ],
+      "strata": {
+        "urban": {
+          "N": 16147,
+          "n": 16147,
+          "D": 1347.0,
+          "difference": 1508.47,
+          "difference_ci95": [
+            1347.0,
+            1723.7633333333333
+          ],
+          "ratio": 1852.125,
+          "rule_of_three_upper": null
+        },
+        "rural_built": {
+          "N": 818,
+          "n": 164,
+          "D": 1.0,
+          "difference": -22.27886178861789,
+          "difference_ci95": [
+            -81.80000000000001,
+            14.963414634146341
+          ],
+          "ratio": 0.0,
+          "rule_of_three_upper": null
+        },
+        "rural_empty": {
+          "N": 5217,
+          "n": 522,
+          "D": 0.0,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "ratio": 0.0,
+          "rule_of_three_upper": 29.982758620689655
+        }
+      }
+    },
+    "no_uncertain": {
+      "audit": {
+        "tiles": 360,
+        "true": 10,
+        "pred": 9,
+        "TP": 8,
+        "FP": 1,
+        "FN": 2,
+        "precision": 0.8888888888888888,
+        "recall": 0.8
+      },
+      "ratio_correction_c": {
+        "urban": 1.25,
+        "rural_built": 0.0,
+        "rural_empty": NaN
+      },
+      "total_difference": 1432.367804878049,
+      "total_ratio": 1683.75,
+      "total_expansion": 538.2333333333333,
+      "total_difference_ci95": [
+        1297.4544715447155,
+        1616.1166666666666
+      ],
+      "total_ratio_ci95": [
+        1347.0,
+        2698.987804878049
+      ],
+      "total_expansion_ci95": [
+        215.29333333333335,
+        916.3422499999926
+      ],
+      "strata": {
+        "urban": {
+          "N": 16147,
+          "n": 16147,
+          "D": 1347.0,
+          "difference": 1454.6466666666668,
+          "difference_ci95": [
+            1347.0,
+            1616.1166666666666
+          ],
+          "ratio": 1683.75,
+          "rule_of_three_upper": null
+        },
+        "rural_built": {
+          "N": 818,
+          "n": 164,
+          "D": 1.0,
+          "difference": -22.27886178861789,
+          "difference_ci95": [
+            -81.80000000000001,
+            14.963414634146341
+          ],
+          "ratio": 0.0,
+          "rule_of_three_upper": null
+        },
+        "rural_empty": {
+          "N": 5217,
+          "n": 522,
+          "D": 0.0,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "ratio": 0.0,
+          "rule_of_three_upper": 29.982758620689655
+        }
+      }
+    },
+    "strict": {
+      "audit": {
+        "tiles": 360,
+        "true": 6,
+        "pred": 9,
+        "TP": 6,
+        "FP": 3,
+        "FN": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1.0
+      },
+      "ratio_correction_c": {
+        "urban": 0.75,
+        "rural_built": 0.0,
+        "rural_empty": NaN
+      },
+      "total_difference": 1217.0744715447156,
+      "total_ratio": 1010.25,
+      "total_expansion": 322.94,
+      "total_difference_ci95": [
+        1038.3134146341465,
+        1351.9878048780488
+      ],
+      "total_ratio_ci95": [
+        449.0,
+        1351.9878048780488
+      ],
+      "total_expansion_ci95": [
+        53.82333333333334,
+        645.88
+      ],
+      "strata": {
+        "urban": {
+          "N": 16147,
+          "n": 16147,
+          "D": 1347.0,
+          "difference": 1239.3533333333335,
+          "difference_ci95": [
+            1077.8833333333334,
+            1347.0
+          ],
+          "ratio": 1010.25,
+          "rule_of_three_upper": null
+        },
+        "rural_built": {
+          "N": 818,
+          "n": 164,
+          "D": 1.0,
+          "difference": -22.27886178861789,
+          "difference_ci95": [
+            -81.80000000000001,
+            14.963414634146341
+          ],
+          "ratio": 0.0,
+          "rule_of_three_upper": null
+        },
+        "rural_empty": {
+          "N": 5217,
+          "n": 522,
+          "D": 0.0,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "ratio": 0.0,
+          "rule_of_three_upper": 29.982758620689655
+        }
+      }
+    }
+  }
+}

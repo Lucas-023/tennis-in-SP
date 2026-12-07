@@ -1,0 +1,8 @@
+2026-12-06 01:12:04,388 INFO font Arial.ttf -> /home/lucasbb/.config/Ultralytics/Arial.ttf
+2026-12-06 01:12:04,580 INFO weights offline/models/yolo11m-obb.pt | head: DOTA (reused) | labels written as class 4 (tennis court)
+2026-12-06 01:12:04,653 INFO train (train): 300 tiles (130 empty), 557 courts {'tennis_court': 538, 'tennis_court_multiuso': 18, 'tennis_court_uncertain': 1}, 0 unlabelled skipped
+2026-12-06 01:12:04,676 INFO val (dev): 100 tiles (33 empty), 153 courts {'tennis_court': 135, 'tennis_court_multiuso': 5, 'tennis_court_uncertain': 13}, 0 unlabelled skipped
+2026-12-06 01:20:40,151 INFO weights offline/models/yolo11m-obb.pt | head: DOTA (reused) | labels written as class 4 (tennis court)
+2026-12-06 01:20:40,237 INFO train (train): 300 tiles (130 empty), 557 courts {'tennis_court': 538, 'tennis_court_multiuso': 18, 'tennis_court_uncertain': 1}, 0 unlabelled skipped
+2026-12-06 01:20:40,266 INFO val (dev): 100 tiles (33 empty), 153 courts {'tennis_court': 135, 'tennis_court_multiuso': 5, 'tennis_court_uncertain': 13}, 0 unlabelled skipped
+2026-12-06 01:38:40,290 INFO done in 18.0 min; best weights -> models/y11m_1024_best.pt; summary in runs/train/y11m_1024/train_summary.json

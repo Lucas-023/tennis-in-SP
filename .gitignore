@@ -1,0 +1,15 @@
+# Orthophotos: ~4 GB, re-downloadable with scripts/download_orthophotos.py
+data/orthophotos_2017/
+data/orthophotos_2020/
+data/orthophotos_2020_10cm/
+# Python 3.10 wheels for one specific offline VM (re-downloadable, see README)
+offline/wheels_extra/
+__pycache__/
+*.part
+*.tmp
+# Duplicates of models/*.pt (train_obb.py copies best.pt there)
+runs/train/*/weights/
+# Rebuilt by train_obb.py; holds symlinks with absolute local paths
+runs/datasets/
+# Written by scripts/demo.py
+runs/demo/

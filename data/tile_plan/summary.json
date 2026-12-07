@@ -1,0 +1,56 @@
+{
+  "params": {
+    "out": "data/tile_plan",
+    "res": 0.3,
+    "tile_px": 1024,
+    "overlap_m": 40.0,
+    "area": null,
+    "bbox": null,
+    "buffer_m": 100.0,
+    "rural_sample_frac": 0.2,
+    "empty_sample_frac": 0.1,
+    "seed": 42,
+    "block": 8,
+    "workers": 6
+  },
+  "tile_m": 307.2,
+  "core_m": 267.2,
+  "aoi_km2": 1521.2,
+  "tiles_total": 22182,
+  "tiles_by_status": {
+    "urban": 16147,
+    "rural_empty_unsampled": 4695,
+    "rural_empty_sample": 522,
+    "rural_sample": 164,
+    "rural_unsampled": 654
+  },
+  "tiles_to_download": 16833,
+  "urban_tiles_without_buildings_in_layer": 1640,
+  "sampled_strata": {
+    "rural_built": {
+      "N_tiles": 818,
+      "n_sampled": 164,
+      "upper_bound_95_if_zero_found": 15.0
+    },
+    "rural_empty": {
+      "N_tiles": 5217,
+      "n_sampled": 522,
+      "upper_bound_95_if_zero_found": 30.0
+    }
+  },
+  "osm_courts_in_aoi": 640,
+  "osm_court_nearest_building": {
+    "<=25": 213,
+    "<=0": 389,
+    "<=50": 28,
+    "<=100": 7,
+    ">500": 3
+  },
+  "osm_courts_by_tile_status": {
+    "urban": 634,
+    "rural_unsampled": 5,
+    "rural_empty_unsampled": 1
+  },
+  "building_queries_made": 0,
+  "runtime_s": 4
+}

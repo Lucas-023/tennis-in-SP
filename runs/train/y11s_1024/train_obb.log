@@ -1,0 +1,4 @@
+2026-12-06 01:38:43,466 INFO weights offline/models/yolo11s-obb.pt | head: DOTA (reused) | labels written as class 4 (tennis court)
+2026-12-06 01:38:43,536 INFO train (train): 300 tiles (130 empty), 557 courts {'tennis_court': 538, 'tennis_court_multiuso': 18, 'tennis_court_uncertain': 1}, 0 unlabelled skipped
+2026-12-06 01:38:43,561 INFO val (dev): 100 tiles (33 empty), 153 courts {'tennis_court': 135, 'tennis_court_multiuso': 5, 'tennis_court_uncertain': 13}, 0 unlabelled skipped
+2026-12-06 01:50:26,156 INFO done in 11.7 min; best weights -> models/y11s_1024_best.pt; summary in runs/train/y11s_1024/train_summary.json

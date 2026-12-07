@@ -1,0 +1,7 @@
+2026-12-07 06:09:25,099 INFO stratum urban       N=16147 processed n=16147 detections D=1347
+2026-12-07 06:09:25,106 INFO stratum rural_built N=  818 processed n=  164 detections D=1
+2026-12-07 06:09:25,115 INFO stratum rural_empty N= 5217 processed n=  522 detections D=0
+2026-12-07 06:09:28,372 INFO [main] estimate 1432 (95% CI 1124-1724) | ratio 1684 | expansion 538 | audit P=0.667 R=0.600
+2026-12-07 06:09:31,633 INFO [no_uncertain] estimate 1379 (95% CI 1077-1669) | ratio 1515 | expansion 484 | audit P=0.667 R=0.667
+2026-12-07 06:09:33,431 INFO [strict] estimate 1109 (95% CI 808-1325) | ratio 674 | expansion 215 | audit P=0.444 R=1.000
+2026-12-07 06:09:33,604 INFO wrote runs/city/estimate_reviewed

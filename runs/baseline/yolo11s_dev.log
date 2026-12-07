@@ -1,0 +1,4 @@
+2026-12-06 01:02:49,114 INFO 100 tiles in data/annotation/dev/images, 0 already done, 100 to process
+2026-12-06 01:02:49,218 INFO weights offline/models/yolo11s-obb.pt | kept 1 class(es) {4: 'tennis court'} | conf>=0.05 imgsz 1024 fp16=False
+2026-12-06 01:02:56,401 INFO 100/100 tiles, 119 detections (13.9 tiles/s)
+2026-12-06 01:02:56,401 INFO done: 119 new detections -> runs/baseline/yolo11s_dev.csv
