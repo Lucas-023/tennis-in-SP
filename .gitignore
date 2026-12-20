@@ -13,3 +13,6 @@ runs/train/*/weights/
 runs/datasets/
 # Written by scripts/demo.py
 runs/demo/
+*.pyc
+.venv/
+.DS_Store

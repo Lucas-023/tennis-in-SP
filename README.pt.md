@@ -404,3 +404,14 @@ data/                limite, referências, plano de tiles, conjuntos de anotaç�
                      (as ortofotos da cidade podem ser baixadas de novo e não vêm junto)
 offline/             pesos, fontes e pacotes para a máquina de GPU sem internet
 ```
+
+## Referências
+
+- Ultralytics YOLO11 (caixas orientadas): https://github.com/ultralytics/ultralytics
+- G.-S. Xia et al. *DOTA: A Large-scale Dataset for Object Detection in Aerial Images.* CVPR 2018.
+- C.-E. Särndal, B. Swensson, J. Wretman. *Model Assisted Survey Sampling.* Springer, 1992.
+- Dados: ortofotos e camadas do GeoSampa (Prefeitura de São Paulo), limite municipal do IBGE, OpenStreetMap (ODbL).
+
+## Licença
+
+Código e documentação sob a licença MIT, ver [LICENSE](LICENSE). As imagens do GeoSampa e os dados do OpenStreetMap mantêm seus termos originais.

@@ -393,6 +393,7 @@ tiles and prints its F1 (0.923 in the report). On CPU this step is very slow.
 README.md            this file (Portuguese: README.pt.md)
 requirements.txt
 docs/                report.md, pipeline.md, annotation_guidelines.md (pt/: Portuguese), maps, figures
+                     challenge/: the original challenge statement and guidelines (provided by CloudWalk)
 scripts/             the pipeline (one script per stage) and demo.py
 models/              y11m_1024_best.pt (chosen), y11s_1024_best.pt
 runs/                predictions, evaluations, training runs, estimates, logs
@@ -400,3 +401,14 @@ data/                boundary, references, tile plan, annotation sets (images + 
                      (city-wide orthophotos are re-downloadable and not shipped)
 offline/             weights, fonts and wheels for the offline GPU machine
 ```
+
+## References
+
+- Ultralytics YOLO11 (oriented bounding boxes): https://github.com/ultralytics/ultralytics
+- G.-S. Xia et al. *DOTA: A Large-scale Dataset for Object Detection in Aerial Images.* CVPR 2018 (pretraining data with the *tennis court* class).
+- C.-E. Särndal, B. Swensson, J. Wretman. *Model Assisted Survey Sampling.* Springer, 1992 (difference estimator).
+- Data: GeoSampa orthophotos and layers (Prefeitura de São Paulo), IBGE municipal boundary, OpenStreetMap contributors (ODbL).
+
+## License
+
+Code and documentation under the MIT license, see [LICENSE](LICENSE). The shipped image tiles come from GeoSampa (public data of the São Paulo city hall) and OpenStreetMap data is © OpenStreetMap contributors (ODbL); they keep their original terms.
